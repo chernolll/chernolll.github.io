@@ -1,0 +1,4 @@
+#!/bin/sh
+# 提交前检查图片，免得把拍摄位置公开出去。没有图片时直接放行。
+git diff --cached --name-only --diff-filter=ACMR -- src/content public | grep -qiE '\.(jpe?g|png|webp|avif|gif|svg|heic|heif|tiff?|bmp|dng|cr2|nef|arw)"?$' || exit 0
+exec node scripts/check-images.mjs --staged

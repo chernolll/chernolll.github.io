@@ -16,6 +16,7 @@ src/ 里用到的字 ──> integrations/subset-fonts.mjs ──> src/generated
 - `src/content/mistakes.yaml`、`friends.yaml`：错题和同桌，见 [specs/boards.md](specs/boards.md)。
 - `src/components/ScratchPad.astro`：草稿纸，自定义元素，数据处理在 `src/lib/scratch.ts`。
 - `src/pages/notes/`、`rss.xml.ts`、`404.astro`：笔记列表、文章、标签、订阅和找不到页面。
+- `integrations/responsive-images.mjs`、`scripts/check-images.mjs`：图片的多种尺寸和提交前检查，见 [specs/images.md](specs/images.md)。
 - `integrations/scrollable-tables.mjs`：给文章里的表格包一层可用键盘滚动的容器。
 - `src/pages/index.astro`：拼装首页，判断哪一栏还有空、要不要显示提醒。
 - `src/components/Sheet.astro`、`Manuscript.astro`：作文稿纸，见下。

@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { before, describe, test } from 'node:test';
 import { XMLParser, XMLValidator } from 'fast-xml-parser';
 import { convert } from 'fontverter';
+import sharp from 'sharp';
 import { build } from '../build-sites.mjs';
 
 const read = (path) => readFileSync(path, 'utf8');
@@ -100,6 +101,23 @@ describe('有文章时的内容', () => {
     assert.ok(read(`${dir}/notes/note-1/index.html`).includes('正文1'));
   });
 
+  test('图片：多种宽度、不放大、不带拍摄位置', async () => {
+    const html = read(`${dir}/notes/kitchen-sink/index.html`);
+    const [big, small] = [...html.matchAll(/<img[^>]+>/g)].map((m) => m[0]);
+    const widths = (tag) => [...tag.matchAll(/ (\d+)w/g)].map((m) => Number(m[1]));
+    assert.deepEqual(widths(big), [480, 800, 1120, 1376]);
+    assert.ok(Math.max(0, ...widths(small)) <= 300);
+    assert.match(small, /width="300"/);
+    for (const tag of [big, small]) {
+      assert.match(tag, /alt="[^"]+"/);
+      assert.match(tag, /loading="lazy"/);
+      assert.ok(!/ widths=|__ASTRO/.test(tag), tag);
+    }
+    const original = await sharp('tests/fixtures/notes/photo.jpg').metadata();
+    assert.ok(original.exif, '测试图本身要带位置信息，这条测试才有意义');
+    for (const [, url] of big.matchAll(/(\/_astro\/[^ "]+)/g)) assert.equal((await sharp(dir + url).metadata()).exif, undefined, url);
+  });
+
   test('草稿不出现在任何文件里', () => {
     for (const f of files(dir).filter((f) => /\.(html|xml)$/.test(f))) {
       assert.ok(!/不该出现的草稿|草稿正文|草稿专用标签|secret-draft/.test(f + read(`${dir}/${f}`)), f);
@@ -140,7 +158,7 @@ describe('没有文章时的内容', () => {
   });
 });
 
-for (const [fixture, clue] of [['bad-note', /bad-date/], ['bad-friend', /friends/]])
+for (const [fixture, clue] of [['bad-note', /bad-date/], ['bad-friend', /friends/], ['bad-image', /missing\.jpg/]])
   test(`字段写错时构建失败并指出位置：${fixture}`, () => {
     const { status, stdout, stderr } = build(fixture);
     assert.notEqual(status, 0);

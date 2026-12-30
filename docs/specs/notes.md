@@ -12,6 +12,8 @@
 
 ## 写文章
 
+最省事的是 `npm run new`，带图片的写法见 [images.md](images.md)。
+
 ```markdown
 ---
 title: 标题
@@ -26,7 +28,7 @@ draft: true
 
 - `title`、`date` 必填，写错时构建失败并指出文件，不会发布坏页面。
 - `draft: true` 只在本地预览可见，正式构建时任何地方都不出现。
-- 文件名就是网址，建议用英文小写加连字符，例如 `hello-astro.md` 对应 `/notes/hello-astro/`。
+- 文件名就是网址，建议用英文小写加连字符，例如 `hello-astro.md` 或 `hello-astro/index.md` 都对应 `/notes/hello-astro/`。
 - 标签里不能有 `/`、`?`、`#`、`%`，因为它会进网址。
 
 ## 页面
