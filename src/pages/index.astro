@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Fill from '../components/Fill.astro';
 import Desks from '../components/Desks.astro';
+import Link from '../components/Link.astro';
 import MistakeList from '../components/MistakeList.astro';
 import NoteList from '../components/NoteList.astro';
 import ScratchPad from '../components/ScratchPad.astro';
@@ -44,7 +45,7 @@ const unfinished = notes.length === 0 || mistakes.length === 0 || [projects, exp
             <li>
               <span class="when"><Fill value={p.year} size={2.5} what="年份" /></span>
               <div>
-                <h3>{p.url ? <a href={p.url}>{p.name}</a> : <Fill value={p.name} size={9} what="项目名称" />}</h3>
+                <h3>{p.url ? <Link href={p.url}>{p.name}</Link> : <Fill value={p.name} size={9} what="项目名称" />}</h3>
                 <p><Fill value={p.summary} size={18} what="一句话说明" /></p>
               </div>
             </li>
@@ -117,7 +118,7 @@ const unfinished = notes.length === 0 || mistakes.length === 0 || [projects, exp
           {contacts.map((c) => (
             <li>
               <span class="when">{c.label}</span>
-              <span>{c.url ? <a href={c.url} rel="me">{c.name}</a> : <Fill value={c.name} size={10} what={c.label} />}</span>
+              <span>{c.url ? <Link href={c.url} rel="me">{c.name}</Link> : <Fill value={c.name} size={10} what={c.label} />}</span>
             </li>
           ))}
         </ul>

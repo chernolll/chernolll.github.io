@@ -79,6 +79,17 @@ for (const [fixture, name] of [['notes', '有文章'], ['empty', '没有文章']
       }
     });
 
+    test('站外链接都在新标签页打开，站内链接都不会', () => {
+      let external = 0;
+      for (const page of pages(dir))
+        for (const [tag, href] of read(`${dir}/${page}`).matchAll(/<a\s[^>]*?href="([^"]+)"[^>]*>/g)) {
+          const out = /^https?:/.test(href);
+          external += out;
+          assert.equal(/target="_blank"/.test(tag) && /rel="[^"]*noopener/.test(tag), out, `${page} ${tag}`);
+        }
+      assert.ok(external > 0);
+    });
+
     test('RSS 和站点地图是合法的 XML', () => {
       for (const f of files(dir).filter((f) => f.endsWith('.xml'))) assert.equal(XMLValidator.validate(read(`${dir}/${f}`)), true, f);
     });
@@ -153,7 +164,7 @@ describe('没有文章时的内容', () => {
   test('填了地址的项目，点名字能跳转', () => {
     const linked = projects.filter((p) => p.url);
     assert.ok(linked.length > 0);
-    const links = [...read(`${dir}/index.html`).matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map((m) => `${m[2]} ${m[1]}`);
+    const links = [...read(`${dir}/index.html`).matchAll(/<a href="([^"]+)"[^>]*>([^<]+)</g)].map((m) => `${m[2]} ${m[1]}`);
     for (const { name, url } of linked) assert.ok(links.includes(`${name} ${url}`), name);
   });
 

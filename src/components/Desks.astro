@@ -1,5 +1,6 @@
 ---
 import { seatDesks } from '../lib/friends';
+import Link from './Link.astro';
 
 interface Person { name: string; url?: string; note?: string }
 interface Props { me: string; friends: Person[]; emptyNote: string }
@@ -15,7 +16,7 @@ const firstEmpty = friends.length + 1;
         <div class="seat">
           {person ? (
             <>
-              {person.url ? <a href={person.url}>{person.name}</a> : <span>{person.name}</span>}
+              {person.url ? <Link href={person.url}>{person.name}</Link> : <span>{person.name}</span>}
               {person.note && <small>{person.note}</small>}
             </>
           ) : (

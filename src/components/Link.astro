@@ -1,0 +1,7 @@
+---
+// 站外网址在新标签页打开，邮箱和站内链接照常。文章正文里的链接由 integrations/external-links.mjs 处理
+interface Props { href: string; rel?: string }
+const { href, rel } = Astro.props;
+const external = /^https?:/.test(href);
+---
+<a {href} target={external ? '_blank' : undefined} rel={[rel, external && 'noopener'].filter(Boolean).join(' ') || undefined}><slot />{external && <span class="sr-only">（在新标签页打开）</span>}</a>

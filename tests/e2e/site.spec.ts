@@ -62,6 +62,15 @@ test('从首页走到文章，再从标签回到列表', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('中文文件名');
 });
 
+test('点项目名会新开标签页，原页面不动', async ({ page, context }) => {
+  await context.route('https://github.com/**', (route) => route.fulfill({ body: 'ok' }));
+  await page.goto(`${EMPTY}/`);
+  const [opened] = await Promise.all([context.waitForEvent('page'), page.getByRole('link', { name: 'chernolll.github.io' }).click()]);
+  await opened.waitForLoadState();
+  expect(opened.url()).toBe('https://github.com/chernolll/chernolll.github.io');
+  await expect(page).toHaveURL(`${EMPTY}/`);
+});
+
 test('网址打错时返回 404 页，并能回首页', async ({ page }) => {
   const response = await page.goto(`${FULL}/notes/nope/`);
   expect(response?.status()).toBe(404);
