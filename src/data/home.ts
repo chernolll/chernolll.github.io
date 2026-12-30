@@ -1,6 +1,7 @@
 // 首页除笔记以外的内容都在这里改，笔记、错题和同桌放在 src/content/。
 // 值为 null 的地方是还没写的，页面上会显示成空格；填上以后，空格和旁边的红笔提醒会自动消失。
 
+import type { Channel } from '../lib/channels';
 import type { Segment } from '../lib/manuscript';
 
 export type Blank = string | null;
@@ -52,9 +53,18 @@ export const life: { before: string; value: Blank; after: string }[] = [
   { before: '在玩', value: null, after: '。' },
 ];
 
-export const contacts: { label: string; value: Blank; url?: string }[] = [
-  { label: 'GitHub', value: 'chernolll', url: 'https://github.com/chernolll' },
-  { label: '邮箱', value: null },
+/**
+ * 频道和联系方式，按这里的顺序显示。有了账号就加一行，不要的删掉，没写的平台不会出现。
+ *   { platform: 'youtube', id: '@你的账号' },
+ *   { platform: 'facebook', id: '你的账号' },
+ *   { platform: 'bilibili', id: '数字 UID', name: '显示的昵称' },
+ *   { label: '小红书', name: '昵称', url: 'https://...' },   // 没有内置的平台
+ *   { label: '微信', name: '微信号' },                       // 没有网址，只显示文字
+ * 内置平台：github youtube facebook x instagram telegram linkedin bilibili zhihu weibo juejin email
+ */
+export const channels: Channel[] = [
+  { platform: 'github', id: 'chernolll' },
+  { platform: 'email', id: null },
 ];
 
 /** 每一栏还有空没填时，红笔写的提醒；scratch 和 seat 一直都在 */
@@ -66,5 +76,5 @@ export const reminders = {
   life: '填空题，别跳过',
   scratch: '上课别画画',
   seat: '这里有人吗？',
-  contacts: '想公开再写',
+  channels: '想公开再写',
 };

@@ -12,6 +12,7 @@ src/ 里用到的字 ──> integrations/subset-fonts.mjs ──> src/generated
 
 - `src/data/home.ts`：首页除笔记外的内容和红笔文案。
 - `src/content.config.ts`：笔记的字段校验。`src/lib/load-notes.ts` 是取笔记的唯一入口，草稿在这里过滤。
+- `src/lib/channels.ts`：“联系”栏的频道，平台名加账号自动生成网址。加频道改 `home.ts` 的 `channels`，支持新平台才改这里。
 - `src/lib/notes.ts`、`manuscript.ts`：排序分组和稿纸排版的纯函数，不能引入 Astro，否则单元测试跑不了。
 - `src/content/mistakes.yaml`、`friends.yaml`：错题和同桌，见 [specs/boards.md](specs/boards.md)。
 - `src/components/ScratchPad.astro`：草稿纸，自定义元素，数据处理在 `src/lib/scratch.ts`。

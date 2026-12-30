@@ -9,13 +9,15 @@ import ScratchPad from '../components/ScratchPad.astro';
 import Section from '../components/Section.astro';
 import Sheet from '../components/Sheet.astro';
 import SiteHeader from '../components/SiteHeader.astro';
-import { contacts, essay, experience, life, projects, reminders, site } from '../data/home';
+import { channels, essay, experience, life, projects, reminders, site } from '../data/home';
+import { resolveChannel } from '../lib/channels';
 import { loadMistakes, loadNotes } from '../lib/load-notes';
 
 const notes = await loadNotes();
 const mistakes = await loadMistakes();
 const friends = (await getCollection('friends')).map((f) => f.data);
 
+const contacts = channels.map(resolveChannel);
 const hasBlank = (items: object[]) => items.some((item) => Object.values(item).includes(null));
 const remind = (key: keyof typeof reminders, items: object[]) => hasBlank(items) && reminders[key];
 const paragraphs = essay.paragraphs.map((p) =>
@@ -110,12 +112,12 @@ const unfinished = notes.length === 0 || mistakes.length === 0 || [projects, exp
         <Desks me={site.name} {friends} emptyNote={reminders.seat} />
       </Section>
 
-      <Section id="contact" title="联系" reminder={remind('contacts', contacts)}>
-        <ul class="index">
+      <Section id="contact" title="联系" reminder={remind('channels', contacts)}>
+        <ul class="index channels">
           {contacts.map((c) => (
             <li>
               <span class="when">{c.label}</span>
-              <span>{c.url ? <a href={c.url}>{c.value}</a> : <Fill value={c.value} size={10} what={c.label} />}</span>
+              <span>{c.url ? <a href={c.url} rel="me">{c.name}</a> : <Fill value={c.name} size={10} what={c.label} />}</span>
             </li>
           ))}
         </ul>
@@ -131,6 +133,7 @@ const unfinished = notes.length === 0 || mistakes.length === 0 || [projects, exp
   .comment { margin-top: 0.75rem; font-size: 1.9rem; line-height: 1.3; rotate: -2deg; }
 
   .more { margin-top: 1.1rem; padding-left: 5.25rem; }
+  .channels li { grid-template-columns: 5.5rem minmax(0, 1fr); } /* 放得下 Instagram */
   .cloze { line-height: 2.2; }
   .cloze > span { white-space: nowrap; }
 </style>
