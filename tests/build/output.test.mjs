@@ -4,6 +4,7 @@ import { before, describe, test } from 'node:test';
 import { XMLParser, XMLValidator } from 'fast-xml-parser';
 import { convert } from 'fontverter';
 import sharp from 'sharp';
+import { projects } from '../../src/data/home.ts';
 import { build } from '../build-sites.mjs';
 
 const read = (path) => readFileSync(path, 'utf8');
@@ -149,6 +150,13 @@ describe('有文章时的内容', () => {
 
 describe('没有文章时的内容', () => {
   const dir = 'tests/.out/empty';
+  test('填了地址的项目，点名字能跳转', () => {
+    const linked = projects.filter((p) => p.url);
+    assert.ok(linked.length > 0);
+    const links = [...read(`${dir}/index.html`).matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map((m) => `${m[2]} ${m[1]}`);
+    for (const { name, url } of linked) assert.ok(links.includes(`${name} ${url}`), name);
+  });
+
   test('首页保留提醒，列表页说明为空', () => {
     assert.ok(read(`${dir}/index.html`).includes('第一篇写什么'));
     assert.ok(read(`${dir}/index.html`).includes('笔记在哪'));

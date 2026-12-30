@@ -34,8 +34,9 @@ export const essay: { title: string; grade: string; paragraphs: EssaySegment[][]
   ],
 };
 
+/** url 是项目地址，填了以后点项目名就会跳过去 */
 export const projects: { name: Blank; summary: Blank; year: Blank; url?: string }[] = [
-  { name: 'chernolll.github.io', summary: '你正在看的这个网站，用 Astro 做的。', year: '2026' },
+  { name: 'chernolll.github.io', summary: '你正在看的这个网站，用 Astro 做的。', year: '2026', url: 'https://github.com/chernolll/chernolll.github.io' },
   { name: null, summary: null, year: null },
   { name: null, summary: null, year: null },
 ];
