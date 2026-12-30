@@ -23,7 +23,7 @@ const { tag, notes } = Astro.props;
     <main>
       <Sheet title={`标签：${tag}`} />
       {groupByYear(notes).map((group) => (
-        <Section id={`y${group.year}`} title={group.year}><NoteList notes={group.notes} /></Section>
+        <Section id={`y${group.year}`} title={group.year}><NoteList notes={group.items} /></Section>
       ))}
       <p><a href="/notes/">全部笔记</a></p>
     </main>

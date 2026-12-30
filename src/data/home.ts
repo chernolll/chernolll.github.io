@@ -1,4 +1,4 @@
-// 首页除笔记以外的内容都在这里改，笔记放在 src/content/notes/。
+// 首页除笔记以外的内容都在这里改，笔记、错题和同桌放在 src/content/。
 // 值为 null 的地方是还没写的，页面上会显示成空格；填上以后，空格和旁边的红笔提醒会自动消失。
 
 import type { Segment } from '../lib/manuscript';
@@ -56,11 +56,14 @@ export const contacts: { label: string; value: Blank; url?: string }[] = [
   { label: '邮箱', value: null },
 ];
 
-/** 每一栏还有空没填时，红笔写的提醒 */
+/** 每一栏还有空没填时，红笔写的提醒；scratch 和 seat 一直都在 */
 export const reminders = {
   projects: '再写两个',
   notes: '第一篇写什么？',
+  mistakes: '不可能没错过',
   experience: '从最近的写起',
   life: '填空题，别跳过',
+  scratch: '上课别画画',
+  seat: '这里有人吗？',
   contacts: '想公开再写',
 };

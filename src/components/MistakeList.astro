@@ -1,0 +1,36 @@
+---
+import { isoDate } from '../lib/notes';
+import InlineText from './InlineText.astro';
+
+interface Props {
+  mistakes: { data: { title: string; date: Date; wrong: string; right: string } }[];
+  when?: 'day' | 'month';
+}
+const { mistakes, when = 'day' } = Astro.props;
+---
+<ul class="index">
+  {mistakes.map(({ data }) => (
+    <li>
+      <time class="when" datetime={isoDate(data.date)}>
+        {when === 'day' ? isoDate(data.date).slice(5) : isoDate(data.date).slice(0, 7)}
+      </time>
+      <div>
+        <h3><InlineText text={data.title} /></h3>
+        <dl>
+          <dt>错解<svg class="pen" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3c4 5 8 9 13 14M16 3C12 8 8 12 3 17" /></svg></dt>
+          <dd><InlineText text={data.wrong} /></dd>
+          <dt>订正<svg class="pen" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 11c2 1 4 3 5 6C9 11 13 6 19 2" /></svg></dt>
+          <dd><InlineText text={data.right} /></dd>
+        </dl>
+      </div>
+    </li>
+  ))}
+</ul>
+
+<style>
+  dl { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 1rem; margin-top: 0.25rem; }
+  dt { color: var(--ink-soft); white-space: nowrap; }
+  dd { margin: 0; }
+  svg { width: 1.1em; height: 1.1em; margin-left: 0.2em; vertical-align: -0.2em; overflow: visible; }
+  path { fill: none; stroke: var(--red); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+</style>

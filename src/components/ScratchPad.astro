@@ -1,0 +1,164 @@
+---
+// 能乱画的方格纸。画的内容只存在访客自己的浏览器里。
+---
+<scratch-pad>
+  <div class="paper">
+    <canvas role="img" aria-label="草稿纸，用鼠标或手指在上面画"></canvas>
+    <button class="start" type="button">点这里开始画</button>
+  </div>
+  <div class="tools">
+    <fieldset>
+      <legend class="sr-only">笔</legend>
+      <label><input type="radio" name="tool" value="ink" checked />蓝笔</label>
+      <label><input type="radio" name="tool" value="red" />红笔</label>
+      <label><input type="radio" name="tool" value="eraser" />橡皮</label>
+    </fieldset>
+    <button class="undo" type="button" disabled>撤销</button>
+    <button class="clear" type="button" disabled>擦掉全部</button>
+    <button class="done" type="button">画完了</button>
+  </div>
+  <p class="hint">画的东西只留在你自己的浏览器里，别人看不到。</p>
+  <noscript><p>这块草稿纸要开启 JavaScript 才能画。</p></noscript>
+</scratch-pad>
+
+<style>
+  scratch-pad { display: block; }
+  scratch-pad:not(:defined) .tools, scratch-pad:not(:defined) .start { visibility: hidden; }
+  .paper {
+    position: relative;
+    aspect-ratio: 2 / 1;
+    border: 1.5px solid var(--grid);
+    background:
+      linear-gradient(var(--grid-soft) 1px, transparent 1px) 0 -1px / 100% 1.25rem,
+      linear-gradient(90deg, var(--grid-soft) 1px, transparent 1px) -1px 0 / 1.25rem 100%,
+      var(--paper);
+  }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; }
+  /* 触屏上先点一下才能画，否则手指滑过时会画出线来，页面也滚不动 */
+  .start, .done { display: none; }
+  @media (any-pointer: coarse) {
+    scratch-pad:not([data-active]) .start { display: block; position: absolute; inset: 0; margin: auto; width: max-content; height: max-content; }
+    scratch-pad[data-active] canvas { touch-action: none; }
+    scratch-pad[data-active] .done { display: block; }
+  }
+  @media (width < 32rem) { .paper { aspect-ratio: 1; } }
+
+  .tools { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.75rem; }
+  fieldset { display: flex; min-width: 0; margin: 0; padding: 0; border: 0; }
+  label, button {
+    min-height: 2.75rem; padding: 0 0.9rem;
+    border: 1.5px solid var(--ink-soft); border-radius: 0;
+    background: var(--paper); cursor: pointer;
+    touch-action: manipulation; /* iPhone 上连点按钮时不要放大页面 */
+  }
+  label { display: grid; place-items: center; }
+  label + label { margin-left: -1.5px; }
+  label input { position: absolute; opacity: 0; pointer-events: none; }
+  label:has(:checked) { background: var(--ink); color: var(--paper); }
+  label:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; z-index: 1; }
+  button:disabled { border-color: var(--grid-soft); color: var(--ink-soft); cursor: default; }
+  .hint { margin-top: 0.5rem; color: var(--ink-soft); }
+</style>
+
+<script>
+  import { deserialize, serialize, visible, type Op, type Stroke, type Tool } from '../lib/scratch';
+
+  const KEY = 'scratch-pad';
+  const WIDTH: Record<Tool, number> = { ink: 2.5, red: 3, eraser: 26 };
+
+  // 隐私模式下读写存储可能报错，这时照样能画，只是不会保存
+  const store = {
+    get() { try { return localStorage.getItem(KEY); } catch { return null; } },
+    set(value: string) { try { localStorage.setItem(KEY, value); } catch { /* 存不下就算了 */ } },
+  };
+
+  class ScratchPad extends HTMLElement {
+    #ops: Op[] = [];
+    #current: Stroke | null = null;
+    #teardown: AbortController | null = null;
+
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const ctx = canvas.getContext('2d')!;
+      const undo = this.querySelector<HTMLButtonElement>('.undo')!;
+      const clear = this.querySelector<HTMLButtonElement>('.clear')!;
+      const style = getComputedStyle(this);
+      const color = { ink: style.getPropertyValue('--ink'), red: style.getPropertyValue('--red'), eraser: '#000' };
+      this.#teardown = new AbortController();
+      const { signal } = this.#teardown;
+      this.#ops = deserialize(store.get());
+
+      const drawStroke = ({ tool, points: p }: Stroke) => {
+        const w = canvas.clientWidth;
+        ctx.globalCompositeOperation = tool === 'eraser' ? 'destination-out' : 'source-over';
+        ctx.strokeStyle = color[tool];
+        ctx.lineWidth = WIDTH[tool];
+        ctx.beginPath();
+        ctx.moveTo(p[0] * w, p[1] * w);
+        // 以相邻两点的中点为端点画曲线，线条才圆滑
+        for (let i = 2; i < p.length - 2; i += 2) {
+          ctx.quadraticCurveTo(p[i] * w, p[i + 1] * w, ((p[i] + p[i + 2]) / 2) * w, ((p[i + 1] + p[i + 3]) / 2) * w);
+        }
+        ctx.lineTo(p[p.length - 2] * w, p[p.length - 1] * w);
+        ctx.stroke();
+      };
+      const redraw = () => {
+        const ratio = devicePixelRatio;
+        canvas.width = canvas.clientWidth * ratio;
+        canvas.height = canvas.clientHeight * ratio;
+        ctx.scale(ratio, ratio);
+        ctx.lineCap = ctx.lineJoin = 'round';
+        const strokes = visible(this.#ops);
+        strokes.forEach(drawStroke);
+        if (this.#current) drawStroke(this.#current);
+        undo.disabled = this.#ops.length === 0;
+        clear.disabled = strokes.length === 0;
+      };
+      const commit = () => { redraw(); store.set(serialize(this.#ops)); };
+
+      const addPoint = (e: PointerEvent) => {
+        const box = canvas.getBoundingClientRect();
+        this.#current!.points.push((e.clientX - box.left) / box.width, (e.clientY - box.top) / box.width);
+      };
+      canvas.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 || !e.isPrimary || (e.pointerType === 'touch' && !this.hasAttribute('data-active'))) return;
+        const tool = this.querySelector<HTMLInputElement>('input[name=tool]:checked')!.value as Tool;
+        canvas.setPointerCapture(e.pointerId);
+        this.#current = { tool, points: [] };
+        addPoint(e);
+        redraw();
+      }, { signal });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!this.#current || !e.isPrimary) return;
+        const events = e.getCoalescedEvents?.() ?? [];
+        (events.length ? events : [e]).forEach(addPoint);
+        redraw();
+      }, { signal });
+      const finish = () => {
+        if (!this.#current) return;
+        this.#ops.push(this.#current);
+        this.#current = null;
+        commit();
+      };
+      // 画线不能被当成滑动手势，否则画完后的第一次点击会被浏览器吞掉
+      canvas.addEventListener('touchstart', (e) => { if (this.hasAttribute('data-active')) e.preventDefault(); }, { signal, passive: false });
+      canvas.addEventListener('pointerup', finish, { signal });
+      canvas.addEventListener('pointercancel', finish, { signal });
+
+      undo.addEventListener('click', () => { this.#ops.pop(); commit(); }, { signal });
+      clear.addEventListener('click', () => { this.#ops.push('clear'); commit(); }, { signal });
+      const start = this.querySelector<HTMLButtonElement>('.start')!;
+      const done = this.querySelector<HTMLButtonElement>('.done')!;
+      // 点过的按钮会消失，把焦点交给另一个，键盘用户才不会丢失位置
+      start.addEventListener('click', () => { this.toggleAttribute('data-active', true); done.focus({ preventScroll: true }); }, { signal });
+      done.addEventListener('click', () => { this.toggleAttribute('data-active', false); start.focus({ preventScroll: true }); }, { signal });
+
+      const observer = new ResizeObserver(redraw);
+      observer.observe(canvas);
+      signal.addEventListener('abort', () => observer.disconnect());
+    }
+
+    disconnectedCallback() { this.#teardown?.abort(); }
+  }
+  customElements.define('scratch-pad', ScratchPad);
+</script>

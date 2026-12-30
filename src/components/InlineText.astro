@@ -1,0 +1,6 @@
+---
+// 普通文字，反引号包住的部分显示成代码
+interface Props { text: string }
+const parts = Astro.props.text.split(/`([^`]+)`/);
+---
+{parts.map((part, i) => (i % 2 ? <code>{part}</code> : part))}

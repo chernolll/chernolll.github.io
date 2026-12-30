@@ -70,6 +70,10 @@ h3 { font-size: inherit; font-weight: 400; }
 .index li { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); column-gap: 0.75rem; overflow-wrap: anywhere; }
 .index p, .when { color: var(--ink-soft); }
 
+:is(pre, code) { font-family: ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace, var(--kai); }
+:not(pre) > code { padding: 0.1em 0.3em; background: var(--paper); font-size: 0.875em; }
+button { font: inherit; color: inherit; }
+
 /* 红笔：进页面时依次写上去，关掉开关就收起来 */
 .pen { transition: opacity 0.2s; }
 .page:not(:has(#marks:checked)) .pen { opacity: 0; visibility: hidden; }

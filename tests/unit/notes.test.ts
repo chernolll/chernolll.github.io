@@ -21,7 +21,7 @@ test('草稿只在要求时出现，且不改动传入的数组', () => {
 
 test('按年分组，元旦前后不串年', () => {
   const groups = groupByYear(visibleNotes([note('old', '2025-12-31'), note('new', '2026-01-01')], false));
-  assert.deepEqual(groups.map((g) => [g.year, g.notes.map((n) => n.id)]), [['2026', ['new']], ['2025', ['old']]]);
+  assert.deepEqual(groups.map((g) => [g.year, g.items.map((n) => n.id)]), [['2026', ['new']], ['2025', ['old']]]);
   assert.deepEqual(groupByYear([]), []);
 });
 

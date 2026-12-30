@@ -1,21 +1,27 @@
 ---
+import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Fill from '../components/Fill.astro';
+import Desks from '../components/Desks.astro';
+import MistakeList from '../components/MistakeList.astro';
 import NoteList from '../components/NoteList.astro';
+import ScratchPad from '../components/ScratchPad.astro';
 import Section from '../components/Section.astro';
 import Sheet from '../components/Sheet.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import { contacts, essay, experience, life, projects, reminders, site } from '../data/home';
-import { loadNotes } from '../lib/load-notes';
+import { loadMistakes, loadNotes } from '../lib/load-notes';
 
 const notes = await loadNotes();
+const mistakes = await loadMistakes();
+const friends = (await getCollection('friends')).map((f) => f.data);
 
 const hasBlank = (items: object[]) => items.some((item) => Object.values(item).includes(null));
 const remind = (key: keyof typeof reminders, items: object[]) => hasBlank(items) && reminders[key];
 const paragraphs = essay.paragraphs.map((p) =>
   p.map((s) => (s.untilFirstNote && notes.length > 0 ? { text: s.text } : s)),
 );
-const unfinished = notes.length === 0 || [projects, experience, life, contacts].some(hasBlank);
+const unfinished = notes.length === 0 || mistakes.length === 0 || [projects, experience, life, contacts].some(hasBlank);
 ---
 <Base title={site.name} description={site.description}>
   <div class="page">
@@ -60,6 +66,22 @@ const unfinished = notes.length === 0 || [projects, experience, life, contacts].
         )}
       </Section>
 
+      <Section id="mistakes" title="错题本" reminder={mistakes.length === 0 && reminders.mistakes}>
+        {mistakes.length > 0 ? (
+          <>
+            <MistakeList mistakes={mistakes.slice(0, 3)} when="month" />
+            {mistakes.length > 3 && <p class="more"><a href="/mistakes/">全部错题</a></p>}
+          </>
+        ) : (
+          <ul class="index">
+            <li>
+              <span class="when"><Fill value={null} size={2.5} what="日期" /></span>
+              <h3><Fill value={null} size={14} what="错题" /></h3>
+            </li>
+          </ul>
+        )}
+      </Section>
+
       <Section id="experience" title="经历" reminder={remind('experience', experience)}>
         <ul class="index">
           {experience.map((e) => (
@@ -78,6 +100,14 @@ const unfinished = notes.length === 0 || [projects, experience, life, contacts].
         <p class="cloze">
           {life.map((l) => <><span>{l.before}<Fill value={l.value} size={7} what={l.before} />{l.after}</span><wbr /></>)}
         </p>
+      </Section>
+
+      <Section id="scratch" title="草稿纸" reminder={reminders.scratch}>
+        <ScratchPad />
+      </Section>
+
+      <Section id="friends" title="同桌">
+        <Desks me={site.name} {friends} emptyNote={reminders.seat} />
       </Section>
 
       <Section id="contact" title="联系" reminder={remind('contacts', contacts)}>

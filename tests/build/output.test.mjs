@@ -106,6 +106,14 @@ describe('有文章时的内容', () => {
     }
   });
 
+  test('错题按时间排，首页只列 3 条，反引号变成代码', () => {
+    const titles = (html) => html.split(/<dl/).slice(0, -1).map((part) => part.slice(part.lastIndexOf('<h3')).replace(/<[^>]+>/g, '').trim());
+    const all = ['以为 Array.sort() 会按数字大小排', '第三题', '第二题', '最早的一题'];
+    assert.deepEqual(titles(read(`${dir}/mistakes/index.html`)), all);
+    assert.deepEqual(titles(read(`${dir}/index.html`)), all.slice(0, 3));
+    assert.match(read(`${dir}/mistakes/index.html`), /<code[^>]*>Array\.sort\(\)<\/code>/);
+  });
+
   test('RSS 按时间列出全部文章', () => {
     const { rss } = new XMLParser().parse(read(`${dir}/rss.xml`));
     assert.equal(rss.channel.item.length, 7);
@@ -127,12 +135,14 @@ describe('没有文章时的内容', () => {
     assert.ok(read(`${dir}/index.html`).includes('第一篇写什么'));
     assert.ok(read(`${dir}/index.html`).includes('笔记在哪'));
     assert.ok(read(`${dir}/notes/index.html`).includes('还没有笔记'));
+    assert.ok(read(`${dir}/mistakes/index.html`).includes('还没有错题'));
     assert.deepEqual(readdirSync(`${dir}/notes`), ['index.html']);
   });
 });
 
-test('字段写错时构建失败，并指出文件', () => {
-  const { status, stdout, stderr } = build('bad');
-  assert.notEqual(status, 0);
-  assert.match(stdout + stderr, /bad-date/);
-});
+for (const [fixture, clue] of [['bad-note', /bad-date/], ['bad-friend', /friends/]])
+  test(`字段写错时构建失败并指出位置：${fixture}`, () => {
+    const { status, stdout, stderr } = build(fixture);
+    assert.notEqual(status, 0);
+    assert.match(stdout + stderr, clue);
+  });

@@ -1,6 +1,6 @@
 # 架构
 
-纯静态站，构建时生成 HTML，目前没有客户端脚本，运行时不依赖外部服务。
+纯静态站，构建时生成 HTML，只有首页的草稿纸用到客户端脚本，运行时不依赖外部服务。
 
 ```
 src/data/home.ts ───────> src/pages/index.astro ──────────────┐
@@ -13,6 +13,8 @@ src/ 里用到的字 ──> integrations/subset-fonts.mjs ──> src/generated
 - `src/data/home.ts`：首页除笔记外的内容和红笔文案。
 - `src/content.config.ts`：笔记的字段校验。`src/lib/load-notes.ts` 是取笔记的唯一入口，草稿在这里过滤。
 - `src/lib/notes.ts`、`manuscript.ts`：排序分组和稿纸排版的纯函数，不能引入 Astro，否则单元测试跑不了。
+- `src/content/mistakes.yaml`、`friends.yaml`：错题和同桌，见 [specs/boards.md](specs/boards.md)。
+- `src/components/ScratchPad.astro`：草稿纸，自定义元素，数据处理在 `src/lib/scratch.ts`。
 - `src/pages/notes/`、`rss.xml.ts`、`404.astro`：笔记列表、文章、标签、订阅和找不到页面。
 - `integrations/scrollable-tables.mjs`：给文章里的表格包一层可用键盘滚动的容器。
 - `src/pages/index.astro`：拼装首页，判断哪一栏还有空、要不要显示提醒。

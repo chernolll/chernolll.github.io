@@ -10,6 +10,8 @@ const PAGES = [
   ['列表-空', `${EMPTY}/notes/`],
   ['文章', `${FULL}/notes/kitchen-sink/`],
   ['标签', `${FULL}/notes/tags/${encodeURIComponent('C++ 笔记')}/`],
+  ['错题本', `${FULL}/mistakes/`],
+  ['错题本-空', `${EMPTY}/mistakes/`],
   ['404', `${FULL}/no-such-page/`],
 ] as const;
 
@@ -19,7 +21,7 @@ for (const width of [320, 375, 600, 1280])
       const errors: string[] = [];
       page.on('pageerror', (e) => errors.push(e.message));
       page.on('response', (r) => r.status() >= 400 && r.url() !== url && errors.push(`${r.status()} ${r.url()}`));
-      await page.setViewportSize({ width, height: 2400 });
+      await page.setViewportSize({ width, height: 3200 });
       await page.goto(url, { waitUntil: 'networkidle' });
 
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
@@ -75,4 +77,86 @@ test('小屏上代码块和表格能用键盘横向滚动', async ({ page }) => 
     await page.keyboard.press('ArrowRight');
     await expect.poll(() => box.evaluate((e) => e.scrollLeft)).toBeGreaterThan(0);
   }
+});
+
+test.describe('草稿纸', () => {
+  type Page = import('@playwright/test').Page;
+  /** 画布上有颜色的像素数 */
+  const inked = (page: Page) => page.locator('scratch-pad canvas').evaluate((c: HTMLCanvasElement) => {
+    const { data } = c.getContext('2d')!.getImageData(0, 0, c.width, c.height);
+    let n = 0;
+    for (let i = 3; i < data.length; i += 4) if (data[i] > 0) n++;
+    return n;
+  });
+  const drag = async (page: Page) => {
+    const canvas = page.locator('scratch-pad canvas');
+    await canvas.scrollIntoViewIfNeeded();
+    const box = (await canvas.boundingBox())!;
+    await page.mouse.move(box.x + 40, box.y + 60);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 200, box.y + 100, { steps: 8 });
+    await page.mouse.up();
+  };
+
+  test('画、撤销、擦掉全部、橡皮，刷新后还在', async ({ page }) => {
+    await page.goto(`${EMPTY}/`);
+    const undo = page.getByRole('button', { name: '撤销' });
+    await expect(undo).toBeDisabled();
+    await drag(page);
+    const line = await inked(page);
+    expect(line).toBeGreaterThan(100);
+
+    await page.reload();
+    await expect.poll(() => inked(page)).toBe(line);
+
+    await page.getByRole('button', { name: '擦掉全部' }).click();
+    expect(await inked(page)).toBe(0);
+    await undo.click();
+    expect(await inked(page)).toBe(line);
+
+    await page.getByText('橡皮', { exact: true }).click();
+    await drag(page);
+    expect(await inked(page)).toBeLessThan(line / 4);
+  });
+
+  test('存储内容损坏时照样能用', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('scratch-pad', '{坏了'));
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto(`${EMPTY}/`);
+    await drag(page);
+    expect(await inked(page)).toBeGreaterThan(100);
+    expect(errors).toEqual([]);
+  });
+
+  test.describe('触屏', () => {
+    test.use({ hasTouch: true, isMobile: true, viewport: { width: 375, height: 800 } });
+    test('点开始之前手指滑过不会画，也不挡滚动', async ({ page }) => {
+      await page.goto(`${EMPTY}/`);
+      const canvas = page.locator('scratch-pad canvas');
+      await canvas.scrollIntoViewIfNeeded();
+      const touch = async () => {
+        const box = (await canvas.boundingBox())!;
+        const cdp = await page.context().newCDPSession(page);
+        const at = (x: number, y: number) => [{ x: box.x + x, y: box.y + y }];
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(40, 40) });
+        for (let i = 1; i <= 6; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(40 + i * 15, 40 + i * 4) });
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      };
+      await touch();
+      expect(await inked(page)).toBe(0);
+      await page.getByRole('button', { name: '点这里开始画' }).tap();
+      await touch();
+      expect(await inked(page)).toBeGreaterThan(50);
+      // 画完后的第一次点击不能被浏览器吞掉
+      await touch();
+      const undo = page.getByRole('button', { name: '撤销' });
+      await undo.tap();
+      await undo.tap();
+      await expect.poll(() => inked(page)).toBe(0); // 触摸变成点击要一点时间
+      await touch();
+      await page.getByRole('button', { name: '画完了' }).tap();
+      await expect(page.getByRole('button', { name: '点这里开始画' })).toBeVisible();
+    });
+  });
 });

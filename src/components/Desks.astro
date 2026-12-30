@@ -1,0 +1,38 @@
+---
+import { seatDesks } from '../lib/friends';
+
+interface Person { name: string; url?: string; note?: string }
+interface Props { me: string; friends: Person[]; emptyNote: string }
+const { me, friends, emptyNote } = Astro.props;
+const desks = seatDesks<Person>({ name: me, note: '我' }, friends);
+// 只在第一个空位上写字，写满了就不好笑了
+const firstEmpty = friends.length + 1;
+---
+<ul class="desks">
+  {desks.map((desk, d) => (
+    <li>
+      {desk.map((person, s) => (
+        <div class="seat">
+          {person ? (
+            <>
+              {person.url ? <a href={person.url}>{person.name}</a> : <span>{person.name}</span>}
+              {person.note && <small>{person.note}</small>}
+            </>
+          ) : (
+            d * 2 + s === firstEmpty ? <span class="ask pen">{emptyNote}</span> : <span class="sr-only">空位</span>
+          )}
+        </div>
+      ))}
+    </li>
+  ))}
+</ul>
+
+<style>
+  .desks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 1.25rem 1.75rem; }
+  li { display: grid; grid-template-columns: 1fr 1fr; border: 1.5px solid var(--grid); border-bottom-width: 5px; background: var(--paper); }
+  .seat { display: grid; align-content: center; justify-items: center; min-width: 0; min-height: 5.5rem; padding: 0.5rem; text-align: center; overflow-wrap: anywhere; line-height: 1.4; }
+  /* 两个座位中间的三八线 */
+  .seat + .seat { border-left: 1.5px dashed var(--grid); }
+  small { color: var(--ink-soft); font-size: 0.9375rem; }
+  .ask { font: 1.4rem / 1.2 var(--hand); color: var(--red); rotate: -5deg; }
+</style>

@@ -9,7 +9,7 @@ import subsetFont from 'subset-font';
 const require = createRequire(import.meta.url);
 const ASCII = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join('');
 const COMMON = '，。！？、；：“”‘’（）《》【】…—·';
-const TEXT_FILE = /\.(astro|md|mdx|ts|js|json)$/;
+const TEXT_FILE = /\.(astro|md|mdx|ts|js|json|yaml)$/;
 
 /** hand 只用在红笔上，文字只来自首页和 404，不用跟着文章变大 */
 const FONTS = [

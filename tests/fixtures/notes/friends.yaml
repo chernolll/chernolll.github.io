@@ -1,0 +1,2 @@
+- { name: 小明, url: "https://example.com/ming", note: 写前端 }
+- { name: averylongfriendnamewithoutspaces, url: "https://example.com/long" }

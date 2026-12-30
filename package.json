@@ -30,6 +30,7 @@
     "fast-xml-parser": "^5.12.2",
     "fontverter": "^2.1.0",
     "subset-font": "^2.10.0",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "yaml": "^2.9.1"
   }
 }

@@ -1,0 +1,28 @@
+---
+import MistakeList from '../components/MistakeList.astro';
+import Section from '../components/Section.astro';
+import Sheet from '../components/Sheet.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import { site } from '../data/home';
+import Base from '../layouts/Base.astro';
+import { loadMistakes } from '../lib/load-notes';
+import { groupByYear } from '../lib/notes';
+
+const mistakes = await loadMistakes();
+---
+<Base title={`错题本 | ${site.name}`} description={`${site.name} 踩过的坑和后来的订正。`}>
+  <div class="page">
+    <SiteHeader marks={mistakes.length > 0} />
+    <main>
+      <Sheet title="错题本" />
+      {mistakes.length === 0 && <p class="empty">还没有错题。写下的坑和订正会按日期排在这里。</p>}
+      {groupByYear(mistakes).map((group) => (
+        <Section id={`y${group.year}`} title={group.year}><MistakeList mistakes={group.items} /></Section>
+      ))}
+    </main>
+  </div>
+</Base>
+
+<style>
+  .empty { padding-block: 2.25rem; }
+</style>

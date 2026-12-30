@@ -8,4 +8,5 @@
 | 改稿纸排版、字体打包，或加新页面 | [architecture.md](architecture.md) |
 | 改界面、做新页面的样式 | [design.md](design.md) |
 | 想换技术、换风格，先看当初为什么这样定 | [decisions.md](decisions.md) |
+| 改错题本、草稿纸、同桌 | [specs/boards.md](specs/boards.md) |
 | 改笔记、标签、RSS、404，或改测试 | [specs/notes.md](specs/notes.md) |

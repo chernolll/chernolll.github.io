@@ -18,7 +18,7 @@ const tags = allTags(notes);
       <Sheet title="笔记" />
       {notes.length === 0 && <p class="empty">还没有笔记。可以先用 <a href="/rss.xml">RSS</a> 订阅，写了就会收到。</p>}
       {groupByYear(notes).map((group) => (
-        <Section id={`y${group.year}`} title={group.year}><NoteList notes={group.notes} /></Section>
+        <Section id={`y${group.year}`} title={group.year}><NoteList notes={group.items} /></Section>
       ))}
       {notes.length > 0 && (
         <Section id="more" title="其他">

@@ -57,8 +57,6 @@ const { Content } = await render(note);
   .prose :global(blockquote > * + *) { margin-top: 0.75em; }
   .prose :global(:is(img, video)) { max-width: 100%; height: auto; }
   .prose :global(hr) { border: 0; border-top: 1px solid var(--grid); margin-block: 2.5em; }
-  .prose :global(:is(pre, code)) { font-family: ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace, var(--kai); }
-  .prose :global(:not(pre) > code) { padding: 0.1em 0.3em; background: var(--paper); font-size: 0.875em; }
   .prose :global(pre) {
     overflow-x: auto;
     padding: 1rem;

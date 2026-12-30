@@ -1,0 +1,7 @@
+- { title: 最早的一题, date: 2025-12-31, wrong: 甲, right: 乙 }
+- title: 以为 `Array.sort()` 会按数字大小排
+  date: 2027-02-01
+  wrong: "直接写 `[10, 9, 1].sort()`，结果是 1、10、9。这里再写长一点，看看小屏上会不会换行，以及 averyveryveryverylongidentifierwithoutanybreaks 会不会撑破。"
+  right: 默认按字符串比较，要传比较函数 `(a, b) => a - b`。
+- { title: 第三题, date: 2026-03-01, wrong: 甲, right: 乙 }
+- { title: 第二题, date: 2026-02-01, wrong: 甲, right: 乙 }

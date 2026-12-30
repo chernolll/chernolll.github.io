@@ -22,6 +22,7 @@ chernolll（开发者）的个人网站，主要给朋友和自己看，没有�
 ## 约定和禁区
 
 - 首页除笔记外的文案和数据只改 `src/data/home.ts`。值为 `null` 表示用户还没提供，页面会显示横线和红笔提醒。
+- 错题和同桌在 `src/content/*.yaml`。加朋友的链接前，先确认用户问过对方。
 - 笔记是 `src/content/notes/` 里的 Markdown，字段说明见 [docs/specs/notes.md](docs/specs/notes.md)。测试文章只放 `tests/fixtures/`，不要放进正式目录。
 - 不要替用户编造经历、项目、文章、兴趣或联系方式，缺的保持 `null`。
 - 仓库是公开的，文档也是；推送 `main` 会直接更新线上网站。邮箱等个人信息，用户明确同意后才能写进代码、文档或提交记录。提交用本仓库 git 配置里的 GitHub noreply 邮箱，重新克隆后要再设一次。
