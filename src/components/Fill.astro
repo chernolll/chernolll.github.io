@@ -1,0 +1,6 @@
+---
+// 有内容就显示内容，没有就留一条空格
+interface Props { value: string | null; size?: number; what: string }
+const { value, size = 6, what } = Astro.props;
+---
+{value ?? <span class="blank" style={`--size:${size}em`}><span class="sr-only">（{what}待填）</span></span>}

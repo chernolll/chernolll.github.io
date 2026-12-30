@@ -1,0 +1,160 @@
+---
+// 作文稿纸：在构建时把文字排进格子，所以圈画和旁批的位置都是算好的，不需要客户端脚本。
+import type { Mark, Segment } from '../data/home';
+
+interface Props {
+  title: string;
+  paragraphs: Segment[][];
+  cols: number;
+}
+const { title, paragraphs, cols } = Astro.props;
+
+interface Cell { ch: string; seg?: number }
+interface Run { row: number; start: number; end: number; mark: Mark; note?: string; order: number }
+
+const PUNCT = /[，。！？、；：》」）]/;
+const segments: Segment[] = [];
+const rows: Cell[][] = [];
+
+// 标题空四格（窄稿纸居中）
+const indent = cols >= 20 ? 4 : Math.floor((cols - title.length) / 2);
+rows.push([...Array.from({ length: indent }, () => ({ ch: '' })), ...[...title].map((ch) => ({ ch }))]);
+
+for (const paragraph of paragraphs) {
+  let row: Cell[] = [{ ch: '' }, { ch: '' }];
+  rows.push(row);
+  const put = (cell: Cell) => {
+    if (row.length === cols) {
+      // 稿纸规矩：标点不顶格，和上一个字挤在同一格
+      if (PUNCT.test(cell.ch)) {
+        row[cols - 1].ch += cell.ch;
+        return;
+      }
+      row = [];
+      rows.push(row);
+    }
+    row.push(cell);
+  };
+  for (const segment of paragraph) {
+    const seg = segments.push(segment) - 1;
+    // 西文两个字母占一格
+    for (const token of segment.text.match(/[\x21-\x7e]{1,2}|\S/g) ?? []) put({ ch: token, seg });
+  }
+}
+
+const runs: Run[] = [];
+rows.forEach((row, r) =>
+  row.forEach((cell, c) => {
+    if (cell.seg === undefined) return;
+    const { mark, note } = segments[cell.seg];
+    if (!mark) return;
+    const last = runs.at(-1);
+    if (last && last.order === cell.seg && last.row === r) last.end = c + 1;
+    else {
+      if (last?.order === cell.seg) last.note = undefined; // 换行后，旁批跟着最后一截
+      runs.push({ row: r, start: c, end: c + 1, mark, note, order: cell.seg });
+    }
+  }),
+);
+const orders = [...new Set(runs.map((run) => run.order))];
+const pct = (n: number) => `${(n / cols) * 100}%`;
+---
+
+<div class="manuscript" style={`--cols:${cols}`} aria-hidden="true">
+  {
+    rows.map((row, r) => (
+      <div class="row">
+        {Array.from({ length: cols }, (_, c) => (
+          <span class:list={['cell', { pair: (row[c]?.ch.length ?? 0) > 1 }]}>{row[c]?.ch}</span>
+        ))}
+        {runs
+          .filter((run) => run.row === r)
+          .map((run) => {
+            const delay = `--i:${orders.indexOf(run.order)}`;
+            // 圈点占了字下面的位置，评语写到最后一个圈后面；靠右边写不下就改为右对齐
+            const at = run.mark === 'dots' ? run.end + 0.15 : run.start;
+            const flip = run.note && at + run.note.length * 0.7 > cols;
+            return (
+              <>
+                <span
+                  class:list={['mark', run.mark, 'pen']}
+                  style={`left:${pct(run.start)};width:${pct(run.end - run.start)};${delay}`}
+                >
+                  {run.mark === 'circle' && (
+                    <svg viewBox="0 0 100 40" preserveAspectRatio="none">
+                      <path d="M88 7C66 -1 18 0 5 14c-9 12 14 24 46 24 30 0 49-9 46-21C94 6 62 1 36 4" />
+                    </svg>
+                  )}
+                </span>
+                {run.note && (
+                  <span
+                    class="note pen"
+                    style={`${flip ? `right:${pct(cols - run.end)}` : `left:${pct(at)}`};${delay}`}
+                  >
+                    {run.note}
+                  </span>
+                )}
+              </>
+            );
+          })}
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .manuscript {
+    --cell: calc(100cqi / var(--cols));
+    display: grid;
+    row-gap: calc(var(--cell) * 0.88);
+    padding-block: calc(var(--cell) * 0.88);
+    border: 1.5px solid var(--grid);
+    background: var(--paper);
+  }
+  .row {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--cols), 1fr);
+    height: var(--cell);
+    border-block: 1px solid var(--grid);
+  }
+  .cell {
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    font-size: calc(var(--cell) * 0.72);
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .cell + .cell { border-left: 1px solid var(--grid-soft); }
+  .cell.pair { font-size: calc(var(--cell) * 0.66); }
+
+  .mark { position: absolute; pointer-events: none; }
+  .circle { inset-block: -14%; margin-inline: calc(var(--cell) * -0.12); }
+  .circle svg { position: absolute; inset: 0; width: calc(100% + var(--cell) * 0.24); height: 100%; overflow: visible; }
+  .circle path {
+    fill: none;
+    stroke: var(--red);
+    stroke-width: 2;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .wave {
+    top: calc(100% + 1px);
+    height: calc(var(--cell) * 0.17);
+    background: var(--wave) repeat-x left / auto 100%;
+  }
+  .dots {
+    top: calc(100% + var(--cell) * 0.05);
+    height: calc(var(--cell) * 0.22);
+    background: var(--ring) repeat-x left / var(--cell) 100%;
+  }
+  .note {
+    position: absolute;
+    top: calc(100% + var(--cell) * 0.23);
+    font: calc(var(--cell) * 0.62) / 1 var(--hand);
+    color: var(--red);
+    white-space: nowrap;
+    rotate: -2deg;
+  }
+</style>
