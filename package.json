@@ -9,15 +9,26 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check"
+    "check": "astro check",
+    "test": "npm run test:unit && npm run test:build && npm run test:e2e",
+    "test:unit": "node --test \"tests/unit/*.test.ts\"",
+    "test:build": "node --test \"tests/build/*.test.mjs\"",
+    "test:e2e": "node tests/build-sites.mjs && playwright test"
   },
   "dependencies": {
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
     "@fontsource/lxgw-wenkai": "^6.0.0",
     "@fontsource/zhi-mang-xing": "^6.0.1",
     "astro": "^7.5.5"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@astrojs/markdown-satteri": "^0.5.1",
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "fast-xml-parser": "^5.12.2",
+    "fontverter": "^2.1.0",
     "subset-font": "^2.10.0",
     "typescript": "^6.0.3"
   }

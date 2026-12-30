@@ -1,0 +1,48 @@
+---
+import { site } from '../data/home';
+
+/** marks：页面上有红笔批注时才显示开关 */
+interface Props { marks?: boolean }
+const { marks = false } = Astro.props;
+const path = Astro.url.pathname;
+const current = (href: string) => (path === href ? 'page' : undefined);
+---
+<header>
+  <nav aria-label="网站">
+    <a class="name" href="/" aria-current={current('/')}>{site.name}</a>
+    <a href="/notes/" aria-current={current('/notes/')}>笔记</a>
+  </nav>
+  {marks && (
+    <label class="toggle">
+      红笔批注
+      <input id="marks" type="checkbox" role="switch" checked />
+    </label>
+  )}
+</header>
+
+<style>
+  header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 2.75rem; margin-bottom: 1.5rem; }
+  nav { display: flex; align-items: baseline; gap: 1.25rem; }
+  nav a { padding-block: 0.4rem; text-decoration-color: transparent; }
+  nav a:hover { text-decoration-color: currentColor; }
+  nav a[aria-current]:not(.name) { text-decoration-color: var(--grid); }
+  .name { font-size: 1.25rem; }
+
+  .toggle { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; cursor: pointer; }
+  .toggle input {
+    appearance: none;
+    width: 2.75rem; height: 1.5rem; margin: 0;
+    border: 2px solid var(--ink-soft); border-radius: 1rem;
+    background: var(--paper);
+    cursor: pointer;
+  }
+  .toggle input::before {
+    content: ''; display: block;
+    width: 0.9rem; height: 0.9rem; margin: calc((1.25rem - 0.9rem) / 2);
+    border-radius: 50%; background: var(--ink-soft);
+    transition: translate 0.15s;
+  }
+  .toggle input:checked { border-color: var(--red); }
+  .toggle input:checked::before { background: var(--red); translate: 1.25rem 0; }
+  @media (forced-colors: active) { .toggle input { appearance: auto; } }
+</style>

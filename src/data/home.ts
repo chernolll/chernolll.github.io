@@ -1,22 +1,19 @@
-// 首页的全部内容都在这里改。
+// 首页除笔记以外的内容都在这里改，笔记放在 src/content/notes/。
 // 值为 null 的地方是还没写的，页面上会显示成空格；填上以后，空格和旁边的红笔提醒会自动消失。
 
-export type Blank = string | null;
+import type { Segment } from '../lib/manuscript';
 
-export type Mark = 'circle' | 'wave' | 'dots';
-export interface Segment {
-  text: string;
-  mark?: Mark;
-  /** 红笔写在旁边的话，尽量不超过 8 个字 */
-  note?: string;
-}
+export type Blank = string | null;
 
 export const site = {
   name: 'chernolll',
   description: 'chernolll 的个人网站：项目、笔记、经历和生活。',
 };
 
-export const essay: { title: string; grade: string; paragraphs: Segment[][] } = {
+/** untilFirstNote：写出第一篇笔记后，这处批注自动消失 */
+type EssaySegment = Segment & { untilFirstNote?: boolean };
+
+export const essay: { title: string; grade: string; paragraphs: EssaySegment[][] } = {
   title: '自我介绍',
   grade: '良',
   paragraphs: [
@@ -24,7 +21,7 @@ export const essay: { title: string; grade: string; paragraphs: Segment[][] } = 
       { text: '大家好，我是' },
       { text: 'chernolll', mark: 'circle', note: '三个l，没写错' },
       { text: '，一名开发者。平时写代码，' },
-      { text: '也写点笔记', mark: 'wave', note: '笔记在哪？' },
+      { text: '也写点笔记', mark: 'wave', note: '笔记在哪？', untilFirstNote: true },
       { text: '。' },
     ],
     [
@@ -42,8 +39,6 @@ export const projects: { name: Blank; summary: Blank; year: Blank; url?: string 
   { name: null, summary: null, year: null },
   { name: null, summary: null, year: null },
 ];
-
-export const notes: { title: Blank; date: Blank; url?: string }[] = [{ title: null, date: null }];
 
 export const experience: { period: Blank; place: Blank; role: Blank }[] = [
   { period: null, place: null, role: null },

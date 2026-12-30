@@ -14,12 +14,15 @@ chernolll（开发者）的个人网站，主要给朋友和自己看，没有�
 - 类型检查：`npm run check`
 - 构建：`npm run build`，产物在 `dist/`
 - 看构建产物：`npm run preview`
+- 测试：`npm test` 跑全部，约 20 秒；也可以单跑 `npm run test:unit`、`test:build`、`test:e2e`。浏览器测试第一次要先运行 `npx playwright install --only-shell chromium`
+- 本机的浏览器缺系统库（报 `libnspr4.so`）时，在测试命令前加 `LD_LIBRARY_PATH=$HOME/.local/lib/chromium-deps`
 
-没有自动化测试。改了界面要在约 375、600、1280 三种宽度下看实际效果，三种宽度用的是三份不同的稿纸排版。
+测试会截图到 `tests/.out/shots/`。改了界面要在约 375、600、1280 三种宽度下看截图，三种宽度用的是三份不同的稿纸排版。
 
 ## 约定和禁区
 
-- 首页文案和数据只改 `src/data/home.ts`。值为 `null` 表示用户还没提供，页面会显示横线和红笔提醒。
+- 首页除笔记外的文案和数据只改 `src/data/home.ts`。值为 `null` 表示用户还没提供，页面会显示横线和红笔提醒。
+- 笔记是 `src/content/notes/` 里的 Markdown，字段说明见 [docs/specs/notes.md](docs/specs/notes.md)。测试文章只放 `tests/fixtures/`，不要放进正式目录。
 - 不要替用户编造经历、项目、文章、兴趣或联系方式，缺的保持 `null`。
 - 仓库是公开的，文档也是；推送 `main` 会直接更新线上网站。邮箱等个人信息，用户明确同意后才能写进代码、文档或提交记录。提交用本仓库 git 配置里的 GitHub noreply 邮箱，重新克隆后要再设一次。
 - 不要运行 `npm audit fix --force`，它会把 Astro 降到 5。

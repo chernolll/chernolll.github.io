@@ -1,0 +1,73 @@
+---
+import { render } from 'astro:content';
+import Sheet from '../../components/Sheet.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import { site } from '../../data/home';
+import Base from '../../layouts/Base.astro';
+import { loadNotes } from '../../lib/load-notes';
+import { isoDate, tagUrl } from '../../lib/notes';
+
+export async function getStaticPaths() {
+  return (await loadNotes()).map((note) => ({ params: { id: note.id }, props: { note } }));
+}
+const { note } = Astro.props;
+const { title, date, summary, tags, draft } = note.data;
+// Astro 渲染 Markdown 出错时只打印日志、不中断构建，这里拦住，免得发布一篇空文章
+if (note.body?.trim() && !note.rendered?.html) throw new Error(`${note.id} 的正文渲染失败，看上面的日志`);
+const { Content } = await render(note);
+---
+<Base title={`${title} | ${site.name}`} description={summary ?? `${site.name} 的笔记：${title}`}>
+  <div class="page">
+    <SiteHeader />
+    <main>
+      <article>
+        <Sheet title={title} />
+        <p class="meta">
+          <time datetime={isoDate(date)}>{isoDate(date)}</time>
+          {tags.map((tag) => <a href={tagUrl(tag)}>{tag}</a>)}
+          {draft && <span>草稿，只在本地可见</span>}
+        </p>
+        <div class="prose"><Content /></div>
+      </article>
+      <p class="back"><a href="/notes/">全部笔记</a></p>
+    </main>
+  </div>
+</Base>
+
+<style>
+  .meta { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin-block: 1rem 2rem; color: var(--ink-soft); }
+  .back { margin-top: 3.5rem; }
+
+  .prose { max-width: 43rem; line-height: 1.9; overflow-wrap: anywhere; }
+  .prose :global(> * + *) { margin-top: 1.25em; }
+  .prose :global(p) { text-wrap: pretty; }
+  .prose :global(:is(h1, h2, h3, h4)) { margin-top: 2em; font-weight: 400; line-height: 1.4; text-wrap: balance; }
+  .prose :global(:is(h1, h2)) { font-size: 1.5rem; }
+  .prose :global(h3) { font-size: 1.25rem; }
+  .prose :global(:is(h1, h2, h3, h4) + *) { margin-top: 0.75em; }
+  /* 楷体没有粗体，用着重号 */
+  .prose :global(strong) { font-weight: 400; text-emphasis: filled dot; text-emphasis-position: under right; }
+  .prose :global(em) { font-style: normal; border-bottom: 1.5px solid var(--ink-soft); }
+  .prose :global(:is(ul, ol)) { padding-left: 1.6em; }
+  .prose :global(ul) { list-style: disc; }
+  .prose :global(li + li) { margin-top: 0.35em; }
+  .prose :global(li > :is(ul, ol)) { margin-top: 0.35em; }
+  .prose :global(li::marker) { color: var(--ink-soft); }
+  .prose :global(blockquote) { padding-left: 2em; color: var(--ink-soft); }
+  .prose :global(blockquote > * + *) { margin-top: 0.75em; }
+  .prose :global(:is(img, video)) { max-width: 100%; height: auto; }
+  .prose :global(hr) { border: 0; border-top: 1px solid var(--grid); margin-block: 2.5em; }
+  .prose :global(:is(pre, code)) { font-family: ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace, var(--kai); }
+  .prose :global(:not(pre) > code) { padding: 0.1em 0.3em; background: var(--paper); font-size: 0.875em; }
+  .prose :global(pre) {
+    overflow-x: auto;
+    padding: 1rem;
+    border: 1.5px solid var(--grid);
+    background: var(--paper) !important; /* 盖掉高亮主题写在行内的底色 */
+    font-size: 0.9375rem; line-height: 1.6; overflow-wrap: normal;
+  }
+  .prose :global(.table-scroll) { overflow-x: auto; }
+  .prose :global(table) { border-collapse: collapse; }
+  .prose :global(:is(th, td)) { min-width: 5em; padding: 0.4em 0.8em; border: 1px solid var(--grid); font-weight: 400; text-align: start; overflow-wrap: normal; }
+  .prose :global(th) { background: var(--paper); }
+</style>

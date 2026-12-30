@@ -1,0 +1,20 @@
+---
+import { isoDate, noteUrl, type NoteLike } from '../lib/notes';
+
+/** when：日期显示成 07-05，还是跨年份的列表用的 2026-07 */
+interface Props { notes: NoteLike[]; when?: 'day' | 'month' }
+const { notes, when = 'day' } = Astro.props;
+---
+<ul class="index">
+  {notes.map(({ id, data }) => (
+    <li>
+      <time class="when" datetime={isoDate(data.date)}>
+        {when === 'day' ? isoDate(data.date).slice(5) : isoDate(data.date).slice(0, 7)}
+      </time>
+      <div>
+        <h3><a href={noteUrl(id)}>{data.title}</a>{data.draft && '（草稿）'}</h3>
+        {data.summary && <p>{data.summary}</p>}
+      </div>
+    </li>
+  ))}
+</ul>

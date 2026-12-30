@@ -1,0 +1,31 @@
+---
+import NoteList from '../../../components/NoteList.astro';
+import Section from '../../../components/Section.astro';
+import Sheet from '../../../components/Sheet.astro';
+import SiteHeader from '../../../components/SiteHeader.astro';
+import { site } from '../../../data/home';
+import Base from '../../../layouts/Base.astro';
+import { loadNotes } from '../../../lib/load-notes';
+import { allTags, groupByYear } from '../../../lib/notes';
+
+export async function getStaticPaths() {
+  const notes = await loadNotes();
+  return allTags(notes).map((tag) => ({
+    params: { tag },
+    props: { tag, notes: notes.filter((n) => n.data.tags.includes(tag)) },
+  }));
+}
+const { tag, notes } = Astro.props;
+---
+<Base title={`${tag} | ${site.name}`} description={`${site.name} 写的关于“${tag}”的笔记。`}>
+  <div class="page">
+    <SiteHeader />
+    <main>
+      <Sheet title={`标签：${tag}`} />
+      {groupByYear(notes).map((group) => (
+        <Section id={`y${group.year}`} title={group.year}><NoteList notes={group.notes} /></Section>
+      ))}
+      <p><a href="/notes/">全部笔记</a></p>
+    </main>
+  </div>
+</Base>

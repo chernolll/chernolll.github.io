@@ -1,0 +1,22 @@
+---
+// 三种列数的稿纸各排一份，用媒体查询只显示一份；读屏软件读的是隐藏的正文
+import type { Segment } from '../lib/manuscript';
+import Manuscript from './Manuscript.astro';
+
+interface Props { title: string; paragraphs?: Segment[][] }
+const { title, paragraphs = [] } = Astro.props;
+---
+<div class="sr-only">
+  <h1>{title}</h1>
+  {paragraphs.map((p) => <p>{p.map((s) => s.text).join('')}</p>)}
+</div>
+<div class="sheet narrow"><Manuscript {title} {paragraphs} cols={11} /></div>
+<div class="sheet medium"><Manuscript {title} {paragraphs} cols={15} /></div>
+<div class="sheet wide"><Manuscript {title} {paragraphs} cols={20} /></div>
+
+<style>
+  .sheet { container-type: inline-size; }
+  .narrow, .medium { display: none; }
+  @media (width < 44rem) { .wide { display: none; } .medium { display: block; } }
+  @media (width < 32rem) { .medium { display: none; } .narrow { display: block; } }
+</style>

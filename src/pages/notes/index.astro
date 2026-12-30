@@ -1,0 +1,36 @@
+---
+import NoteList from '../../components/NoteList.astro';
+import Section from '../../components/Section.astro';
+import Sheet from '../../components/Sheet.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import { site } from '../../data/home';
+import Base from '../../layouts/Base.astro';
+import { loadNotes } from '../../lib/load-notes';
+import { allTags, groupByYear, tagUrl } from '../../lib/notes';
+
+const notes = await loadNotes();
+const tags = allTags(notes);
+---
+<Base title={`笔记 | ${site.name}`} description={`${site.name} 写的笔记。`}>
+  <div class="page">
+    <SiteHeader />
+    <main>
+      <Sheet title="笔记" />
+      {notes.length === 0 && <p class="empty">还没有笔记。可以先用 <a href="/rss.xml">RSS</a> 订阅，写了就会收到。</p>}
+      {groupByYear(notes).map((group) => (
+        <Section id={`y${group.year}`} title={group.year}><NoteList notes={group.notes} /></Section>
+      ))}
+      {notes.length > 0 && (
+        <Section id="more" title="其他">
+          {tags.length > 0 && <p class="tags">标签：{tags.map((tag) => <a href={tagUrl(tag)}>{tag}</a>)}</p>}
+          <p><a href="/rss.xml">用 RSS 订阅</a></p>
+        </Section>
+      )}
+    </main>
+  </div>
+</Base>
+
+<style>
+  .empty { padding-block: 2.25rem; }
+  .tags { display: flex; flex-wrap: wrap; gap: 0 1rem; }
+</style>

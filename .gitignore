@@ -3,3 +3,6 @@ dist/
 .astro/
 .DS_Store
 src/generated/
+.astro-test/
+tests/.out/
+test-results/

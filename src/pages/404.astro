@@ -1,0 +1,28 @@
+---
+import Sheet from '../components/Sheet.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import { site } from '../data/home';
+import Base from '../layouts/Base.astro';
+import type { Segment } from '../lib/manuscript';
+
+const paragraphs: Segment[][] = [
+  [
+    { text: '你要找的页面不在这里。可能是网址打错了，也可能是' },
+    { text: '我把它删了', mark: 'wave', note: '多半是这个' },
+    { text: '。' },
+  ],
+];
+---
+<Base title={`查无此页 | ${site.name}`} description="找不到这个页面。" noindex>
+  <div class="page">
+    <SiteHeader marks />
+    <main>
+      <Sheet title="查无此页" {paragraphs} />
+      <p class="links"><a href="/">回首页</a><a href="/notes/">看笔记</a></p>
+    </main>
+  </div>
+</Base>
+
+<style>
+  .links { display: flex; gap: 1.5rem; margin-top: 2rem; }
+</style>
