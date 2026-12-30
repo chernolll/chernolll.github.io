@@ -32,6 +32,10 @@ src/ 里用到的字 ──> integrations/subset-fonts.mjs ──> src/generated
 - 正文放在 `src/` 以外不会被扫描到。
 - 文章多了以后 `kai-cjk.woff2` 会变大，到几百 KB 时考虑按页拆分。
 
+## 部署
+
+`.github/workflows/deploy.yml`：推送 `main` 后安装依赖、类型检查、构建，再发布到 GitHub Pages。类型检查或构建失败就不会发布，线上保持旧版。
+
 ## 坑
 
 - 截图用足够高的窗口，不要用 Playwright 的 `fullPage`：它截出来会缺批注。推断是临时改窗口尺寸触发了版式切换，书写动画重播。

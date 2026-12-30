@@ -1,6 +1,6 @@
 # chernolll.github.io
 
-chernolll（开发者）的个人网站，主要给朋友和自己看，没有求职或获客目标。纯中文，内容有四类：项目、笔记、经历、生活。Astro 静态站，计划部署到 GitHub Pages。
+chernolll（开发者）的个人网站，主要给朋友和自己看，没有求职或获客目标。纯中文，内容有四类：项目、笔记、经历、生活。Astro 静态站，部署在 GitHub Pages：https://chernolll.github.io
 
 当前状态和下一步：[docs/progress.md](docs/progress.md)，开始任务前先读。
 其他文档按需读，索引在 [docs/README.md](docs/README.md)，不要一次全读。
@@ -21,7 +21,7 @@ chernolll（开发者）的个人网站，主要给朋友和自己看，没有�
 
 - 首页文案和数据只改 `src/data/home.ts`。值为 `null` 表示用户还没提供，页面会显示横线和红笔提醒。
 - 不要替用户编造经历、项目、文章、兴趣或联系方式，缺的保持 `null`。
-- 仓库计划公开，文档也会一起公开。邮箱等个人信息，用户明确同意后才能写进代码、文档或提交记录。
+- 仓库是公开的，文档也是；推送 `main` 会直接更新线上网站。邮箱等个人信息，用户明确同意后才能写进代码、文档或提交记录。提交用本仓库 git 配置里的 GitHub noreply 邮箱，重新克隆后要再设一次。
 - 不要运行 `npm audit fix --force`，它会把 Astro 降到 5。
 - 不要直接引入 `@fontsource/*` 的 CSS，访客会因此下载 8 MB 以上的字体。做法见 [docs/architecture.md](docs/architecture.md) 的“字体”。
 - `src/generated/` 是自动生成的，不要手改，也不要提交。
